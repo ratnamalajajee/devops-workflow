@@ -48,10 +48,12 @@ Response headers (caching and security) are set in `_headers`.
 
 ## Practice lab
 
-The **Practice lab** page (`#/lab`) gives learners two places to run commands:
+The **Practice lab** page (`#/lab`) gives learners three places to run code:
 
 1. **Linux in the browser.** The [v86](https://github.com/copy/v86) x86 emulator (WebAssembly) boots a small Buildroot Linux 6.8 + BusyBox system inside the tab, shown through [xterm.js](https://xtermjs.org). Nothing runs on a server, and each learner's machine is private and resets on reload. All files are self-hosted in `assets/vm/` (about 13 MB, cached for a week by `_headers`). The pinned versions are v86 0.5.465, xterm.js 5.3.0 and SeaBIOS from v86 commit `b8a39b1`. The licenses are next to the files.
-2. **Full lab machine (GitHub Codespaces).** The **Open lab machine** button opens this repo in Codespaces using `.devcontainer/`: Ubuntu 24.04 with Docker, kind, kubectl, Helm, Terraform, AWS CLI, eksctl and the Argo CD CLI. Each learner gets their own machine, which uses their personal GitHub free quota. The button reads the repo from `repo` in `assets/js/config.js`.
+2. **Python in the browser.** [Pyodide](https://pyodide.org) 0.29.5 (CPython 3.13 compiled to WebAssembly) runs in a Web Worker (`assets/js/pyworker.js`), so **■ Stop** can end an endless loop. The page shows an editor for `main.py`, a terminal with a `>>>` prompt, an input box for `input()` and example buttons. Sample DevOps files (`app.log`, `access.log`, `servers.json`, `config.yaml`, `metrics.csv`, `certs.json`) are written to `data/` when Python starts; they are defined at the top of `pyworker.js`. Pyodide loads from the jsDelivr CDN on the first run (about 11 MB, then cached by the browser) and loads PyYAML by itself when code imports `yaml`. Nothing runs on a server.
+   The same engine gives Python code blocks in the guides a **▶ Run** button (`assets/js/python.js`). In Markdown, a ` ```pyrun ` fence is an open, editable "try it" block, and ` ```python run ` adds Run to a normal block. Only flag code that works on its own (no real files, arguments or variables from another block). Code that needs a real machine (boto3, subprocess, requests, shell prompts and similar; see `NEEDS_MACHINE` in `markdown.js`) never gets a Run button. The [Python Lab for DevOps](content/python-lab.md) guide is built on this.
+3. **Full lab machine (GitHub Codespaces).** The **Open lab machine** button opens this repo in Codespaces using `.devcontainer/`: Ubuntu 24.04 with Docker, kind, kubectl, Helm, Terraform, AWS CLI, eksctl and the Argo CD CLI. Each learner gets their own machine, which uses their personal GitHub free quota. The button reads the repo from `repo` in `assets/js/config.js`.
 
 ## Project structure
 
@@ -61,6 +63,8 @@ assets/css/style.css    # styles (light/dark tokens at the top)
 assets/js/config.js     # learning path: order, titles, colors, estimates
 assets/js/markdown.js   # tiny Markdown renderer
 assets/js/app.js        # routing, progress, search, copy buttons
+assets/js/python.js     # Python in the browser: Run buttons on code blocks, the lab's Python terminal
+assets/js/pyworker.js   # Pyodide in a Web Worker, plus the sample data/ files
 assets/vm/              # in-browser Linux: v86 emulator, BIOS, kernel image, xterm.js
 content/*.md            # one guide per tool  <-- edit these
 multicloud/             # AWS → Azure → GCP runbook page (/multicloud/) and its step scripts

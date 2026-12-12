@@ -99,7 +99,7 @@ deactivate                             # leave the venv
 
 `hello.py`:
 
-```python
+```python run
 #!/usr/bin/env python3
 """A tiny first script."""
 import platform
@@ -126,7 +126,7 @@ python hello.py Asha
 
 > **In simple words:** Five building blocks cover most scripts: **lists** (ordered items), **dicts** (key → value), **loops**, **functions** and **f-strings** for building text.
 
-```python
+```python run
 # Variables and f-strings
 env = "staging"
 replicas = 3
@@ -595,7 +595,7 @@ For permanent rules, an **S3 lifecycle policy** is better than a script (see the
 
 ### 5. Render config files per environment with Jinja2
 
-```python
+```python run
 #!/usr/bin/env python3
 from jinja2 import Template   # pip install jinja2
 
@@ -693,7 +693,7 @@ point = ("10.0.0.1", 22)       # tuple: can't add or change items
 #### 3. What is a dictionary?
 A collection of **key → value** pairs, like a small JSON object.
 
-```python
+```python run
 server = {"name": "web1", "port": 80}
 print(server["name"])          # web1
 ```
@@ -701,14 +701,14 @@ print(server["name"])          # web1
 #### 4. What is a set?
 A collection that keeps **only unique values**, so it's handy for removing duplicates.
 
-```python
+```python run
 ips = ["10.0.0.1", "10.0.0.2", "10.0.0.1"]
 print(set(ips))                # {'10.0.0.1', '10.0.0.2'}
 ```
 
 #### 5. How do you write a function?
 
-```python
+```python run
 def greet(name):
     return f"Hello, {name}"
 
@@ -718,7 +718,7 @@ print(greet("DevOps"))
 #### 6. How do you handle errors?
 Put risky code in `try`, and say what to do on an error in `except`.
 
-```python
+```python run
 try:
     number = int("abc")
 except ValueError:
@@ -817,7 +817,7 @@ Read it **line by line** in a loop. Don't use `f.read()`: that loads the whole f
 #### 20. Why use `logging` instead of `print`?
 `logging` adds the time and the level (INFO, WARNING, ERROR) to each message, and it can write to a file.
 
-```python
+```python run
 import logging
 logging.basicConfig(level=logging.INFO)
 logging.info("Backup started")
