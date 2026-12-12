@@ -72,6 +72,16 @@ window.DEVOPS_CONFIG = {
       desc: 'What to learn, scripts from first line to robust automation, 8 example programs, resources and interview questions.'
     },
     {
+      id: 'python-lab',
+      section: 'Scripting',
+      title: 'Python Lab for DevOps',
+      badge: 'LAB',
+      color: '#a16207',
+      level: 'Beginner',
+      hours: 5,
+      desc: 'Learn Python by running it in the page: strings, lists, dicts, files, JSON, YAML, CSV, regex, errors and dates on sample DevOps files, then a health-report project.'
+    },
+    {
       id: 'python-basics',
       section: 'Scripting',
       title: 'Python Basics & Modules',
@@ -578,7 +588,7 @@ window.DEVOPS_CONFIG = {
       learn: ['Bash: variables, if, loops, functions', 'Text tools: grep, awk, sed, find', 'Python: lists, dicts, files, functions, errors', 'Python modules: os, subprocess, json, requests, boto3', 'Common interview programs'],
       rows: [
         { label: 'Bash first', then: ['bash-scripting'] },
-        { label: 'Then Python', then: ['python-basics', 'python-devops', 'python-programs'] }
+        { label: 'Then Python', then: ['python-lab', 'python-basics', 'python-devops', 'python-programs'] }
       ],
       ready: 'You can turn a manual daily task (a health check, log report or backup) into a script that runs on its own.'
     },

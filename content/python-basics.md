@@ -82,7 +82,7 @@ pip install -r requirements.txt        # install a project's dependencies
 
 Script template, a good starting point for every script:
 
-```python
+```python run
 #!/usr/bin/env python3
 """What this script does, in one line."""
 import sys
@@ -123,7 +123,7 @@ int("42"), str(42), float("0.5")         # conversions
 
 ### Collections
 
-```python
+```python run
 servers = ["web-1", "web-2"]          # list: ordered, changeable
 servers.append("db-1"); servers[0]; servers[-1]; servers[1:3]; len(servers)
 
@@ -193,7 +193,7 @@ sorted(servers, key=len)           # functions passed as arguments
 
 ### Errors and exceptions
 
-```python
+```python run
 try:
     value = int("8o80")
 except ValueError as err:              # catch a SPECIFIC error
@@ -221,7 +221,7 @@ with open("report.txt", "w") as f:     # "w" overwrite, "a" append
 
 ### Classes (just enough)
 
-```python
+```python run
 from dataclasses import dataclass
 
 
@@ -404,7 +404,7 @@ Docs: [re](https://docs.python.org/3/library/re.html) · [Regular expression HOW
 
 > **In simple words:** `argparse` gives your script real options and a `--help` page. `logging` replaces `print` with timestamped messages and levels (DEBUG, INFO, WARNING, ERROR).
 
-```python
+```python run
 import argparse
 import logging
 

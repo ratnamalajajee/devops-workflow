@@ -1,7 +1,8 @@
 // Minimal, dependency-free Markdown renderer covering what the guides use:
 // headings (###+), paragraphs, ul/ol lists, fenced code, tables, callouts
 // (> **Tip:** / **Note:** / **Warning:** / **Cost:** / **Why:** / **In simple words:**),
-// `code`, **bold**, *italic*, [links](url), and diagram fences: ```flow, ```compare, ```svg, ```steps.
+// `code`, **bold**, *italic*, [links](url), diagram fences (```flow, ```compare, ```svg, ```steps),
+// and ```pyrun (an editable Python block with a Run button; see assets/js/python.js).
 (function () {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -21,7 +22,17 @@
   // Code starts collapsed behind a "Show code" bar (Copy still works while collapsed).
   // Text diagrams (box/arrow characters, folder trees) and blocks marked ```lang open start expanded.
   const DIAGRAM = /[│┌└├─▶▼→↓┐┘╱╲]|-->|==>|\+--/;
+  // Python that runs in the browser (assets/js/python.js) gets a "▶ Run" button. Opt in per block:
+  //   ```pyrun        a "try it" block: Python, open, editable, with Run
+  //   ```python run   a normal Python block with Run (only for code that works without real files or arguments)
+  // Code that needs a real machine (AWS, Kubernetes, processes, network) or shell lines like "$ python3 x.py" never gets one.
+  const NEEDS_MACHINE = /^\s*(?:import|from)\s+(?:boto3|botocore|kubernetes|subprocess|psutil|paramiko|docker|fabric|socket|requests|urllib3|urllib\.request|http\.(?:client|server)|httpx|flask|fastapi|uvicorn|prometheus_client|ansible|jenkins|github|slack_sdk|google|azure|redis|pymysql|psycopg2?|sqlalchemy|selenium|pytest|moto|click|typer|rich|tabulate|schedule|watchdog|smtplib|ssl|signal|multiprocessing|concurrent|threading)\b/m;
+  const runnable = (lang, code, flags) => (lang === 'pyrun' || (/^(python|py)$/.test(lang) && flags.includes('run'))) && !NEEDS_MACHINE.test(code) &&
+    !/^\s*(\$ |>>> |pip3? |python3? )/m.test(code) && !/\bos\.(system|popen|fork|kill)\b/.test(code);
   function codeBlock(lang, code, flags = []) {
+    const tryIt = lang === 'pyrun';
+    const run = runnable(lang, code, flags);
+    if (tryIt) { lang = 'python'; flags = flags.concat('open'); }
     let html = esc(code);
     if (COMMENT_LANGS.test(lang)) html = html.replace(/^(\s*#.*)$/gm, '<span class="c">$1</span>');
     const l = esc(lang || 'text');
@@ -29,12 +40,14 @@
     const open = diagram || flags.includes('open');
     const noun = diagram ? 'diagram' : (!lang || lang === 'text') ? 'text' : 'code';
     const n = code.split('\n').length;
-    return `<div class="code${open ? ' is-open' : ''}${diagram ? ' is-diagram' : ''}" data-lang="${l}"><div class="code-head">` +
+    return `<div class="code${open ? ' is-open' : ''}${diagram ? ' is-diagram' : ''}${tryIt ? ' is-try' : ''}" data-lang="${l}"` +
+      `${run ? ' data-run' : ''}${tryIt && run ? ' data-edit' : ''}><div class="code-head">` +
       `<button class="code-toggle" type="button" aria-expanded="${open}">` +
-      `<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lang">${l}</span>` +
+      `<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="lang">${l}${tryIt ? '<span class="lang-try"> · try it</span>' : ''}</span>` +
       `<span class="code-hint"><span class="chev" aria-hidden="true">▸</span>` +
       `<span class="when-closed">Show ${noun}</span><span class="when-open">Hide ${noun}</span>` +
       `<span class="n">· ${n} line${n === 1 ? '' : 's'}</span></span></button>` +
+      (run ? '<button class="py-run" type="button" title="Run this Python in your browser (Ctrl+Enter while editing)">▶ Run</button>' : '') +
       `<button class="copy" type="button">Copy</button></div><pre><code>${html}</code></pre></div>`;
   }
 

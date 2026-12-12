@@ -118,7 +118,7 @@ Run a monitoring program every 5 minutes with cron (use absolute paths):
 
 `find_duplicate_ips.py`:
 
-```python
+```python run
 from collections import Counter
 
 ips = ["10.0.0.1", "10.0.0.2", "10.0.0.1", "10.0.0.3", "10.0.0.2"]

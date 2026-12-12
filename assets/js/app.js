@@ -566,8 +566,8 @@ docker build -t devops-launchpad . &amp;&amp; docker run -p 8080:80 devops-launc
           <span class="badge big" style="--c:#0f766e">&gt;_</span>
           <div><p class="eyebrow">Hands-on · nothing to install</p><h1>Practice lab</h1></div>
         </header>
-        <div class="intro"><p>Two ways to run real commands while you follow the guides: a Linux terminal right here in the page,
-          and a full cloud machine with every DevOps tool already installed.</p></div>
+        <div class="intro"><p>Three ways to practise while you follow the guides: a Linux terminal and a Python terminal right here
+          in the page, and a full cloud machine with every DevOps tool already installed.</p></div>
 
         <section class="step">
           <div class="step-head"><span class="step-num">1</span><h2>Linux terminal in your browser</h2></div>
@@ -582,7 +582,22 @@ docker build -t devops-launchpad . &amp;&amp; docker run -p 8080:80 devops-launc
         </section>
 
         <section class="step">
-          <div class="step-head"><span class="step-num">2</span><h2>Full lab machine (GitHub Codespaces)</h2></div>
+          <div class="step-head"><span class="step-num">2</span><h2>Python terminal in your browser</h2></div>
+          <div class="step-body">
+            <p>Real Python 3 (Pyodide) runs <strong>inside this browser tab</strong>: write a script on the left and click
+              <strong>Run</strong>, or type single lines at the <code>&gt;&gt;&gt;</code> prompt. Sample DevOps files are ready to read in
+              <code>data/</code>: <code>app.log</code>, <code>access.log</code>, <code>servers.json</code>, <code>config.yaml</code>,
+              <code>metrics.csv</code> and <code>certs.json</code>. Learn with the <a href="#/tool/python-lab">Python Lab for DevOps</a>
+              guide, where every example also has its own Run button.</p>
+            <div id="pySlot"></div>
+            <div class="callout note"><p><strong>Note:</strong> The standard library and <code>yaml</code> work. There is no shell, no
+              <code>subprocess</code>, no network and no cloud SDKs such as <code>boto3</code>: run those scripts on the lab machine below.
+              Files you write are lost when you reload; your <code>main.py</code> is kept in this browser.</p></div>
+          </div>
+        </section>
+
+        <section class="step">
+          <div class="step-head"><span class="step-num">3</span><h2>Full lab machine (GitHub Codespaces)</h2></div>
           <div class="step-body">
             <p>Get your own Ubuntu machine in the cloud, with VS Code in the browser and everything from
               <a href="#/tool/setup">Workstation Setup</a> already installed. Use it for the Docker, Kubernetes, Terraform and Argo CD guides.</p>
@@ -610,6 +625,7 @@ docker build -t devops-launchpad . &amp;&amp; docker run -p 8080:80 devops-launc
     document.title = 'Practice lab · DevOps Launchpad';
     if (!vm.el) vm.el = buildVm();
     $('#vmSlot').appendChild(vm.el);
+    if (window.PyTerm) $('#pySlot').appendChild(window.PyTerm.element());
   }
 
   // ---------- router ----------
