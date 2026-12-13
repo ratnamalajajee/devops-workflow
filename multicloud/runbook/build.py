@@ -12,7 +12,7 @@ runbook page, so the page shows only the commands.
 
 Each <!-- anim:STEP-ID --> marker in the template is replaced by runbook/anim/STEP-ID.html:
 the "Watch how it works" drawing for that step (AWS, then Azure, then Google Cloud) and its
-steps in words.
+steps in words. A step without a drawing yet keeps the marker (an HTML comment) and is listed.
 
     python multicloud/runbook/build.py           # rebuild everything
     python multicloud/runbook/build.py --check   # fail if any output is out of date
@@ -76,10 +76,12 @@ def build_runbook():
         return (f'<pre data-src="{src}" data-cap="{caption}"><code>'
                 f"{html.escape(page_text(path), quote=False)}</code></pre>")
 
+    no_drawing = []
+
     def drawing(match):
         path = ANIM_DIR / f"{match.group(1)}.html"
         if not path.is_file():
-            missing.append(path.relative_to(ROOT).as_posix())
+            no_drawing.append(match.group(1))
             return match.group(0)
         return path.read_text(encoding="utf-8").replace("\r\n", "\n").strip("\n")
 
@@ -88,7 +90,7 @@ def build_runbook():
         sys.exit("Missing files referenced by the template: " + ", ".join(missing))
     unused = [p.relative_to(ROOT).as_posix() for c in CLOUDS for p in source_files(c[0])
               if p.resolve() not in used]
-    return page, len(used), unused
+    return page, len(used), unused, no_drawing
 
 
 # ---------- file browser ----------
@@ -254,7 +256,7 @@ def write(path, text):
 
 
 def main():
-    page, count, unused = build_runbook()
+    page, count, unused, no_drawing = build_runbook()
     files_page = build_files_page(TEMPLATE.read_text(encoding="utf-8"))
     members = zip_members()
 
@@ -275,6 +277,8 @@ def main():
     print(f"Built multicloud/index.html ({count} files), multicloud/files/index.html and files/{ZIP_NAME} ({len(members)} files)")
     if unused:
         print("Not shown on the runbook page (add a <pre data-src> to the template):", ", ".join(unused))
+    if no_drawing:
+        print(f"Steps without an animation yet (add runbook/anim/<step>.html): {', '.join(no_drawing)}")
 
 
 if __name__ == "__main__":
