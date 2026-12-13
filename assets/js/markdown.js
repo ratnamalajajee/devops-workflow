@@ -17,7 +17,7 @@
     return s.replace(/\u0000(\d+)\u0000/g, (_, i) => '<code>' + esc(codes[i]) + '</code>');
   }
 
-  const COMMENT_LANGS = /^(bash|sh|shell|yaml|yml|hcl|terraform|dockerfile|python|text|ini|conf)$/;
+  const COMMENT_LANGS = /^(bash|sh|shell|yaml|yml|hcl|terraform|dockerfile|python|py|text|ini|conf)$/;
 
   // Code starts collapsed behind a "Show code" bar (Copy still works while collapsed).
   // Text diagrams (box/arrow characters, folder trees) and blocks marked ```lang open start expanded.
