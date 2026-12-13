@@ -131,17 +131,9 @@ def describe(folder, path):
     return (m2.group(1), m2.group(2), m3.group(1), m3.group(2))
 
 
-def repo_slug():
-    cfg = ROOT.parent / "assets" / "js" / "config.js"
-    m = re.search(r"repo:\s*'([^']+)'", cfg.read_text(encoding="utf-8")) if cfg.is_file() else None
-    return m.group(1) if m else ""
-
-
 def build_files_page(template):
     css = re.search(r"<style>(.*?)</style>", template, re.S).group(1)
     theme_init = re.search(r"<script>/\* follow the DevOps Launchpad theme choice \*/.*?</script>", template).group(0)
-    repo = repo_slug()
-    gh = f"https://github.com/{repo}/tree/main/multicloud" if repo else ""
 
     clouds, counts = [], []
     for folder, label, tag, tool in CLOUDS:
@@ -157,10 +149,9 @@ def build_files_page(template):
                 f"<td>{esc(what)}</td><td>{esc(aws)}</td><td class=\"lines\">{lines}</td>"
                 f'<td class="acts"><a href="../{esc(rel)}">Open</a><a href="../{esc(rel)}" download>Download</a>{on_page}</td></tr>')
         counts.append((folder, label, tag, len(rows)))
-        gh_link = f'<a class="ref" href="{gh}/{folder}" target="_blank" rel="noopener">GitHub ↗</a>' if gh else ""
         clouds.append(f"""
   <section class="step" id="{folder}" style="--c:var(--{tag})">
-    <div class="files-head"><span class="tag {tag}">{label}</span><h2>{label} scripts ({tool})</h2>{gh_link}</div>
+    <div class="files-head"><span class="tag {tag}">{label}</span><h2>{label} scripts ({tool})</h2></div>
     <p class="files-run">Run one step from the <code>multicloud</code> folder: <code>bash run-step.sh {folder} 05</code>. Settings live in <code>{folder}/settings.env</code>.</p>
     <div class="tbl"><table class="files-t">
       <thead><tr><th>Step</th><th>File</th><th>What it builds</th><th>AWS service</th><th class="lines">Lines</th><th>Links</th></tr></thead>
@@ -175,7 +166,6 @@ def build_files_page(template):
                         ("README.md", "How to run steps, change the page and publish")))
     total = sum(c[3] for c in counts)
     jump = "".join(f'<a href="#{f}"><span class="tag {t}">{l}</span>{n} files</a>' for f, l, t, n in counts)
-    gh_btn = f'<a class="btn" href="{gh}" target="_blank" rel="noopener">View on GitHub ↗</a>' if gh else ""
     icon = ("<link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' "
             "viewBox='0 0 100 100'><text y='.9em' font-size='90'>∞</text></svg>\">")
 
@@ -206,7 +196,6 @@ def build_files_page(template):
     <div class="hero-actions">
       <a class="btn primary" href="{ZIP_NAME}" download>Download all (.zip)</a>
       <a class="btn" href="../">← Back to the runbook</a>
-      {gh_btn}
     </div>
   </header>
   <p class="jump">{jump}<a href="#tools">Tools</a></p>
