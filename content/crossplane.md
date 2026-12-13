@@ -233,7 +233,7 @@ You'll see `providers`, `functions`, `compositions`, `compositeresourcedefinitio
 
 ## Install the AWS provider and connect it to AWS
 
-> **In simple words:** Install the plug-in that knows AWS S3, then give it an AWS key so it can create buckets. In this lab the key goes into a Kubernetes Secret. On EKS you'd use IRSA or Pod Identity instead (see "Running Crossplane in production").
+> **In simple words:** Install the plug-in that knows AWS S3, then give it AWS credentials so it can create buckets. In this lab they are temporary credentials that stop working after one hour, so there is no long-lived key to leak. On EKS you'd use Pod Identity or IRSA and store no credentials at all (see "Running Crossplane in production").
 
 ### 1. Install the S3 provider
 
@@ -269,35 +269,68 @@ The provider added new kinds for every S3 setting:
 kubectl get crds | grep s3.aws.m.upbound.io | head
 ```
 
-### 2. Make a lab-only AWS key
+### 2. Choose a safe way to sign in to AWS
 
-Create an IAM user that can only use S3, and an access key for it:
+Crossplane needs AWS credentials to create things. **Don't use an IAM user's access key**: it never expires, so if it leaks (a laptop, a log, a Git commit), it keeps working until someone notices. Safer choices:
+
+| Method | Secret stored in the cluster? | How long it works | Use it for |
+|---|---|---|---|
+| IAM user access key | Yes | Forever, until deleted | Avoid |
+| **Temporary credentials from a role** (this lab) | Yes, short-lived | 1 hour, then useless | Labs on kind or a laptop |
+| **EKS Pod Identity** or **IRSA** | No secret at all | AWS renews it automatically | Real clusters. See "Running Crossplane in production" |
+| WebIdentity (any cluster whose service-account tokens IAM trusts through an OIDC provider) | No secret at all | Renewed automatically | Non-EKS clusters; more setup |
+
+For this lab we use **temporary credentials**: a role that can only use S3, and credentials from it that **expire after one hour**. Nothing is written to disk, and there's no long-lived key to delete afterwards.
+
+Create the role (you need to be signed in to the AWS CLI as yourself first):
 
 ```bash
-aws iam create-user --user-name crossplane-lab
-aws iam attach-user-policy --user-name crossplane-lab \
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+
+aws iam create-role --role-name crossplane-lab \
+  --max-session-duration 3600 \
+  --assume-role-policy-document "{
+    \"Version\": \"2012-10-17\",
+    \"Statement\": [{
+      \"Effect\": \"Allow\",
+      \"Principal\": {\"AWS\": \"arn:aws:iam::${ACCOUNT}:root\"},
+      \"Action\": \"sts:AssumeRole\"
+    }]
+  }"
+
+aws iam attach-role-policy --role-name crossplane-lab \
   --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess
-aws iam create-access-key --user-name crossplane-lab
 ```
 
-Put the two values from the output into a file called `aws-credentials.ini`:
+The trust policy means "people in **my own** AWS account who are allowed to assume roles may use this role". Nobody outside your account can. The role can only use S3.
 
-```ini
-[default]
-aws_access_key_id = <AccessKeyId from the output>
-aws_secret_access_key = <SecretAccessKey from the output>
-```
+### 3. Put temporary credentials in a Secret
 
-> **Warning:** This file is a real password. Never commit it to Git, and delete the access key when you finish the lab (`aws iam delete-access-key --user-name crossplane-lab --access-key-id <id>`).
-
-### 3. Store the key in a Secret and point Crossplane at it
+Ask AWS for one-hour credentials from the role and store them straight in a Kubernetes Secret, without a file:
 
 ```bash
+read -r KEY SECRET TOKEN <<< "$(aws sts assume-role \
+  --role-arn arn:aws:iam::${ACCOUNT}:role/crossplane-lab \
+  --role-session-name crossplane-lab \
+  --duration-seconds 3600 \
+  --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' \
+  --output text)"
+
 kubectl create secret generic aws-secret \
   --namespace crossplane-system \
-  --from-file=creds=./aws-credentials.ini
-rm aws-credentials.ini
+  --from-literal=creds="$(printf '[default]\naws_access_key_id = %s\naws_secret_access_key = %s\naws_session_token = %s\n' "$KEY" "$SECRET" "$TOKEN")" \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+unset KEY SECRET TOKEN
 ```
+
+- `aws_session_token` is what makes these credentials temporary. Without it, AWS rejects the key.
+- `--dry-run=client -o yaml | kubectl apply -f -` creates the Secret the first time and **updates** it when you run it again.
+- If `assume-role` says `AccessDenied` right after you created the role, wait 10 seconds and try again. New IAM roles take a moment to become usable.
+
+> **Tip:** After one hour, resources show `SYNCED False` with an `ExpiredToken` error. That's the safety feature working. Run the two commands above again (with `ACCOUNT` set) to get fresh credentials. Crossplane picks up the new Secret by itself.
+
+> **Warning:** Anyone who can read Secrets in `crossplane-system` can read these credentials while they're valid. In shared clusters, only admins should be able to read that namespace. In real clusters, skip Secrets completely and use Pod Identity or IRSA.
 
 Create `providerconfig.yaml`. A **ClusterProviderConfig** named `default` is used by every managed resource that doesn't name another one:
 
@@ -1389,7 +1422,8 @@ kubectl logs -n crossplane-system deploy/crossplane   # core: packages and compo
 | Provider `HEALTHY False` or `INSTALLED False` | Wrong package path or version, or no internet access to the registry | `kubectl describe provider provider-aws-s3`; check the package string |
 | `no matches for kind "Bucket" in version "s3.aws.m.upbound.io/v1beta1"` | The provider isn't healthy yet, or that kind isn't activated (see MRDs below) | Wait for `HEALTHY True`; `kubectl get managedresourcedefinitions` |
 | MR `SYNCED False`, message about credentials or ProviderConfig | No `default` ClusterProviderConfig, or wrong Secret name or key | `kubectl get clusterproviderconfigs.aws.m.upbound.io`; check `aws-secret` has key `creds` |
-| MR `SYNCED False`, `AccessDenied` | The IAM user or role lacks permission | Add the missing permission in IAM |
+| MR `SYNCED False`, `ExpiredToken` | The lab's one-hour credentials ran out | Run the assume-role and Secret commands from the setup again |
+| MR `SYNCED False`, `AccessDenied` | The IAM role lacks permission | Add the missing permission in IAM |
 | MR `SYNCED False`, `BucketAlreadyExists` | Someone in the world already has that bucket name | Use another name or external name |
 | MR `READY False`, reason `Creating`, for a long time | Still building (a database can take 10+ minutes), or waiting for the resource it points to | `kubectl describe`; check the referenced resource |
 | XR `SYNCED False`, "forbidden" | Crossplane may not create that kind | Add a ClusterRole with label `rbac.crossplane.io/aggregate-to-crossplane: "true"` |
@@ -1632,13 +1666,13 @@ Crossplane v2 adds **Operations**: function pipelines that run a job instead of 
 
 1. Create a kind cluster, install Crossplane with Helm, and check both pods are Running.
 2. **No cloud:** build the WebApp XRD and Composition. Add a `port` field (default 80) to the XRD and patch it into the container port and the Service's `targetPort`. Scale the Deployment by hand and watch Crossplane put it back.
-3. Install `provider-aws-s3`, make the lab IAM user and the `default` ClusterProviderConfig. Create one Bucket with `generateName`, delete its tags by hand, and see them come back.
+3. Install `provider-aws-s3`, create the `crossplane-lab` role, store one-hour credentials in the Secret and create the `default` ClusterProviderConfig. Create one Bucket with `generateName`, delete its tags by hand, and see them come back.
 4. Build the AppBucket XRD and Composition. Create namespaces `team-a` and `team-b`, one AppBucket in each, and check in AWS that each bucket is tagged with its team.
 5. Add a `retentionDays` field to AppBucket and use it in a new composed resource, `BucketLifecycleConfiguration` (look up its fields in the provider's docs). Test it first with `crossplane composition render`.
 6. Make a bucket by hand in the AWS console. Import it with `managementPolicies: ["Observe"]`, read `status.atProvider`, then take control with `["*"]`.
 7. Add a Usage to protect team-b's bucket and try `kubectl delete`. Read the message, then remove the Usage.
 8. Bundle the XRDs and Compositions as a Configuration package, push it to a registry, and install it on a fresh kind cluster.
-9. Clean up in the right order: delete the XRs and managed resources, wait until `kubectl get managed -A` is empty, then `kind delete cluster --name crossplane-lab`. Finally delete the IAM user's access key and the user.
+9. Clean up in the right order: delete the XRs and managed resources, wait until `kubectl get managed -A` is empty, then `kind delete cluster --name crossplane-lab`. Finally remove the lab role: detach the `AmazonS3FullAccess` policy from it (`aws iam detach-role-policy`, same policy ARN as when you attached it), then `aws iam delete-role --role-name crossplane-lab`.
 
 ### Cheat sheet
 
