@@ -18,6 +18,7 @@ window.DEVOPS_CONFIG = {
     'CI/CD': { color: '#10b981', icon: '🔁' },
     'Security': { color: '#e11d48', icon: '🛡️' },
     'Monitoring': { color: '#06b6d4', icon: '📈' },
+    'SRE': { color: '#db2777', icon: '🛟' },
     'Final project': { color: '#a855f7', icon: '🏆' }
   },
   tools: [
@@ -562,6 +563,66 @@ window.DEVOPS_CONFIG = {
       desc: 'Copy-paste runbook with working values files: Prometheus, Grafana (CloudWatch via IRSA, SES email), Loki and Fluent Bit, Jaeger, and an SQL exporter for slow Aurora queries.'
     },
     {
+      id: 'sre-basics',
+      section: 'SRE',
+      title: 'SRE Basics: SLIs, SLOs, Error Budgets',
+      badge: 'SRE',
+      color: '#db2777',
+      level: 'Beginner',
+      hours: 4,
+      desc: 'What SRE is, in simple words: reliability targets, SLIs, SLOs and SLAs, error budgets, toil, the golden signals, and observability.'
+    },
+    {
+      id: 'sre-alerting',
+      section: 'SRE',
+      title: 'Alerting and On-call',
+      badge: 'ALRT',
+      color: '#ea580c',
+      level: 'Intermediate',
+      hours: 4,
+      desc: 'Alerts that page only when users are hurt: symptom alerts, SLO burn-rate alerts, runbooks, routing, on-call rotations and healthy on-call.'
+    },
+    {
+      id: 'sre-incidents',
+      section: 'SRE',
+      title: 'Incident Response and Postmortems',
+      badge: 'INC',
+      color: '#dc2626',
+      level: 'Intermediate',
+      hours: 4,
+      desc: 'What to do when production breaks: severities, roles, mitigate first, communication, then blameless postmortems and incident metrics.'
+    },
+    {
+      id: 'sre-reliability',
+      section: 'SRE',
+      title: 'Reliability Engineering: Advanced',
+      badge: 'REL',
+      color: '#7c3aed',
+      level: 'Advanced',
+      hours: 8,
+      desc: 'Build systems that survive failure: timeouts, retries, circuit breakers, load shedding, capacity planning, load and chaos testing, safe releases and disaster recovery.'
+    },
+    {
+      id: 'datadog',
+      section: 'SRE',
+      title: 'Datadog',
+      badge: 'DD',
+      color: '#632ca6',
+      level: 'Intermediate',
+      hours: 5,
+      desc: 'Datadog in easy words: the Agent, tags, metrics, dashboards, monitors, APM traces, logs, synthetics, SLOs and keeping the bill under control.'
+    },
+    {
+      id: 'dynatrace',
+      section: 'SRE',
+      title: 'Dynatrace',
+      badge: 'DT',
+      color: '#1496ff',
+      level: 'Intermediate',
+      hours: 5,
+      desc: 'Dynatrace in easy words: OneAgent, Smartscape, distributed traces, Davis AI problems and root cause, Grail and DQL, Kubernetes, SLOs and automation.'
+    },
+    {
       id: 'capstone',
       section: 'Final project',
       title: 'Capstone Project',
@@ -670,6 +731,7 @@ window.DEVOPS_CONFIG = {
         { label: 'Start here', then: ['prometheus-grafana'] },
         { label: 'Then: the full stack on EKS', then: ['eks-monitoring-stack'] },
         { label: 'On this site', links: ['aws-cloudwatch', 'aws-sns-ses', 'aws-opensearch', 'k8s-troubleshooting'] },
+        { label: 'Commercial platforms', links: ['datadog', 'dynatrace'] },
         { label: 'Official docs', links: [
           { title: 'Prometheus', badge: 'PR', color: '#e6522c', url: 'https://prometheus.io/docs/introduction/overview/', note: 'Overview' },
           { title: 'Grafana', badge: 'GF', color: '#f46800', url: 'https://grafana.com/docs/grafana/latest/', note: 'Documentation' },
@@ -677,6 +739,23 @@ window.DEVOPS_CONFIG = {
         ] }
       ],
       ready: 'An alarm tells you when your app is slow or failing, and you can find the cause from dashboards and logs.'
+    },
+    {
+      id: 'sre', short: 'SRE', icon: '🛟', title: 'Site Reliability Engineering (SRE)', color: '#db2777', time: '3–4 weeks',
+      why: 'Monitoring tells you something is wrong. SRE decides how reliable the service must be, alerts only when users are hurt, runs incidents calmly, learns from every failure, and designs systems that survive the next one.',
+      learn: ['SLIs, SLOs, SLAs and error budgets', 'The golden signals and observability (metrics, logs, traces)', 'Burn-rate alerts, runbooks and healthy on-call', 'Incident roles, mitigation and blameless postmortems', 'Timeouts, retries, circuit breakers and load shedding', 'Capacity planning, load and chaos testing, safe releases and disaster recovery', 'Commercial observability: Datadog and Dynatrace'],
+      tools: [['SLOs + error budgets', 'how reliable is enough'], ['Datadog', 'SaaS monitoring & APM'], ['Dynatrace', 'auto-discovery & AI root cause'], ['PagerDuty-style paging', 'on-call alerts']],
+      rows: [
+        { label: 'Do in order', then: ['sre-basics', 'sre-alerting', 'sre-incidents', 'sre-reliability'] },
+        { label: 'Pick an observability platform', pick: ['datadog', 'dynatrace', 'prometheus-grafana'] },
+        { label: 'On this site', links: ['k8s-troubleshooting', 'cicd-troubleshooting', 'aws-cloudwatch'] },
+        { label: 'Official docs', links: [
+          { title: 'Google SRE books', badge: 'SRE', color: '#4285f4', url: 'https://sre.google/books/', note: 'Free to read online' },
+          { title: 'Datadog', badge: 'DD', color: '#632ca6', url: 'https://docs.datadoghq.com/', note: 'Documentation' },
+          { title: 'Dynatrace', badge: 'DT', color: '#1496ff', url: 'https://docs.dynatrace.com/docs', note: 'Documentation' }
+        ] }
+      ],
+      ready: 'You can set an SLO for a service, alert on its error budget, lead an incident, write a blameless postmortem, and explain how your system survives a failure.'
     },
     {
       id: 'project', short: 'Final project', icon: '🏆', title: 'Final project', color: '#a855f7', time: '1–2 weeks',

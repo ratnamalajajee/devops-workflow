@@ -40,8 +40,22 @@
   // ---------- content loading ----------
   const slugify = (s) => s.toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+  // Split a guide into steps at "## " lines, but not inside ``` code blocks
+  // (a markdown template shown as code may contain its own "## " lines).
+  function splitSteps(text) {
+    const parts = [[]];
+    let fence = false;
+    for (const l of text.split('\n')) {
+      if (l.startsWith('```')) fence = !fence;
+      if (!fence && l.startsWith('## ')) parts.push([l.slice(3)]);
+      else parts[parts.length - 1].push(l);
+    }
+    // same strings as text.split(/^## /m): every part but the last keeps its final newline
+    return parts.map((p, k) => p.join('\n') + (k < parts.length - 1 ? '\n' : ''));
+  }
+
   function parse(id, text) {
-    const parts = text.replace(/\r/g, '').split(/^## /m);
+    const parts = splitSteps(text.replace(/\r/g, ''));
     const head = parts.shift();
     const title = (head.match(/^# (.+)$/m) || [])[1] || id;
     const intro = head.replace(/^# .+$/m, '').trim();
