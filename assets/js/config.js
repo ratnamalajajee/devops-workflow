@@ -362,6 +362,16 @@ window.DEVOPS_CONFIG = {
       desc: 'Infrastructure as Code: providers, state, variables, modules and environments.'
     },
     {
+      id: 'crossplane',
+      section: 'Infrastructure as Code',
+      title: 'Crossplane',
+      badge: 'XP',
+      color: '#0891b2',
+      level: 'Intermediate',
+      hours: 10,
+      desc: 'Basic to advanced: providers, managed resources, drift, import, XRDs and Compositions, functions, debugging, EKS credentials and packages.'
+    },
+    {
       id: 'kubernetes',
       section: 'Kubernetes',
       title: 'Kubernetes',
@@ -617,12 +627,13 @@ window.DEVOPS_CONFIG = {
       ready: 'You can containerize an app, deploy it to Kubernetes with Helm, and fix a pod that will not start.'
     },
     {
-      id: 'iac', short: 'Terraform', icon: '🏗️', title: 'Infrastructure as Code: Terraform', color: '#8b5cf6', time: '2–3 weeks',
+      id: 'iac', short: 'Terraform', icon: '🏗️', title: 'Infrastructure as Code: Terraform & Crossplane', color: '#8b5cf6', time: '2–3 weeks',
       why: 'Clicking in the console is slow and easy to get wrong. With Terraform you describe infrastructure in code, review it like code, and rebuild a whole environment with one command.',
-      learn: ['Providers, resources and variables', 'plan, apply and destroy', 'State and remote state (S3)', 'Modules and reusing code', 'Separate dev, staging and prod'],
+      learn: ['Providers, resources and variables', 'plan, apply and destroy', 'State and remote state (S3)', 'Modules and reusing code', 'Separate dev, staging and prod', 'Crossplane: cloud resources as Kubernetes objects, with drift fixed automatically'],
       rows: [
         { label: 'Do in order', then: ['terraform'] },
-        { label: 'Then: Terraform from pull requests', then: ['atlantis-aws'] }
+        { label: 'Then: Terraform from pull requests', then: ['atlantis-aws'] },
+        { label: 'Next: cloud resources from Kubernetes', then: ['crossplane'] }
       ],
       ready: 'You can create a VPC and a server with terraform apply, change it safely, and remove it with terraform destroy.'
     },
